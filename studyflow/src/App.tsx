@@ -35,7 +35,32 @@ const [subjectError,setSubjectError]=useState('');
  const [mode,setMode]=useState('Focus'); const [duration,setDuration]=useState(25); const [seconds,setSeconds]=useState(25*60); const [running,setRunning]=useState(false); const [timerSubject,setTimerSubject]=useState('Accountancy');
  useEffect(()=>{let live=true;(async()=>{if(!supabase){setHydrated(true);return;}const {data,error}=await supabase.from('student_data').select('data').eq('user_id',user.id).maybeSingle();if(!live)return;if(error){setLoadError(error.message);setHydrated(true);return;}if(data?.data){const d=data.data as any;setTasks(Array.isArray(d.tasks)?d.tasks:[]);setExams(Array.isArray(d.exams)?d.exams:[]);setSessions(Array.isArray(d.sessions)?d.sessions:[]);if(typeof d.name==='string')setName(d.name);if(typeof d.goal==='number')setGoal(d.goal);if(typeof d.dark==='boolean')setDark(d.dark);}setHydrated(true);})();return()=>{live=false}},[user.id]);
  useEffect(()=>{if(!hydrated||!supabase||loadError)return;const payload={tasks,exams,sessions,name,goal,dark,updated_at:new Date().toISOString()};localStorage.setItem(storeKey+'backup',JSON.stringify(payload));const timer=window.setTimeout(()=>{supabase.from('student_data').upsert({user_id:user.id,data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.error('StudyXL cloud sync failed',error)})},700);return()=>clearTimeout(timer)},[hydrated,loadError,tasks,exams,sessions,name,goal,dark,user.id]);
- useEffect(()=>{if(!running)return;const end=Date.now()+seconds*1000;const id=window.setInterval(()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));setSeconds(left);if(left===0){setRunning(false);if(mode==='Focus')setSessions(s=>[...s,{id:uid(),date:today(),minutes:duration,subject:timerSubject}]);if('Notification'in window&&Notification.permission==='granted')new Notification('StudyXL.in',{body:mode==='Focus'?'Focus session complete. Take a well-earned break.':'Break finished. Ready to focus?'})}},250);return()=>clearInterval(id)},[running]);
+ useEffect(()=>{if(!running)return;const end=Date.now()+seconds*1000;const id=window.setInterval(()=>{const left=Math.max(0,Math.ceil((end-Date.now())/1000));setSeconds(left);if(left===0){setRunning(false);if(mode==='Focus')setSessions(s=>[...s,{id:uid(),date:today(),minutes:duration,subject:timerSubject}]);if('Notification'in window&&Notification.permission==='granted')new Notification('StudyXL.in',{body:mode==='Focus'?'Focus session complete. Take a well-earned break.':'Break finished. Ready to focus?'})}},250);return()=>clearInterval(id)},[running]); useEffect(()=>{
+  let live=true;
+
+  (async()=>{
+    if(!supabase)return;
+
+    const [globalResult,customResult]=await Promise.all([
+      supabase.from('subjects').select('name').eq('is_active',true).order('sort_order'),
+      supabase.from('custom_subjects').select('name').eq('user_id',user.id).order('created_at')
+    ]);
+
+    if(!live)return;
+
+    if(globalResult.error) console.error('Could not load subjects:',globalResult.error);
+    if(customResult.error) console.error('Could not load custom subjects:',customResult.error);
+
+    const names=[...new Set([
+      ...(globalResult.data||[]).map(x=>x.name),
+      ...(customResult.data||[]).map(x=>x.name)
+    ])];
+
+    if(names.length)setSubjects(names);
+  })();
+
+  return()=>{live=false};
+ },[user.id]);
  const completed=tasks.filter(t=>t.done&&t.due===today()).length;const todayTasks=tasks.filter(t=>t.due===today());const percent=todayTasks.length?Math.round(completed/todayTasks.length*100):0;const minutesToday=sessions.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0);const upcoming=[...exams].filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));const nextExam=upcoming[0];const days=(d:string)=>Math.ceil((new Date(d+'T00:00:00').getTime()-new Date(today()+'T00:00:00').getTime())/86400000);
  const filtered=useMemo(()=>tasks.filter(t=>(filter==='All'||(filter==='Completed'?t.done:filter==='Pending'?!t.done:t.priority===filter))&&t.title.toLowerCase().includes(search.toLowerCase())),[tasks,filter,search]);
  const addTask=()=>{if(!newTitle.trim())return;setTasks(t=>[{id:uid(),title:newTitle.trim(),subject:newSubject,due:newDue,priority:newPriority,minutes:45,done:false},...t]);setNewTitle('');setModal(false)};

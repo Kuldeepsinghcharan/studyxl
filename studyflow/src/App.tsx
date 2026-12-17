@@ -130,7 +130,8 @@ const [subjectError,setSubjectError]=useState('');
     Instagram @kuldeepsinghh69 ↗
   </a>
 </footer>
-</main>{modal&&<div className="modal-backdrop"</main>{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two">
+</main>
+{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}>}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two">
 <div className="form-two">
   <div>
     <label>Subject

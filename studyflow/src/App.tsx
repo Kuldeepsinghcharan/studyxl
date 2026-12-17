@@ -120,7 +120,17 @@ const [subjectError,setSubjectError]=useState('');
  {page==='Subjects'&&<section className="content"><PageTitle eyebrow="LEARNING SPACE" title="Your subjects" sub="Keep your learning organised."/><div className="subject-grid">{['Accountancy','Economics','Business Studies','Mathematics','English','General'].map((s,i)=><div className="panel subject-card" key={s}><div className={'subject-symbol s'+i}><BookOpen size={19}/></div><h3>{s}</h3><p>{tasks.filter(t=>t.subject===s).length} tasks · {sessions.filter(x=>x.subject===s).reduce((a,x)=>a+x.minutes,0)} focus min</p><button className="text-btn" onClick={()=>{setPage('Tasks');setSearch(s)}}>View tasks <ArrowUpRight size={14}/></button></div>)}</div></section>}
  {page==='Admin'&&profile.role==='admin'&&<AdminPanel/>}
  {page==='Settings'&&<section className="content"><PageTitle eyebrow="MAKE IT YOURS" title="Settings" sub="A workspace that works the way you do."/><div className="panel settings-panel"><h2>Profile</h2><label>Your name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Daily study goal<select value={goal} onChange={e=>setGoal(Number(e.target.value))}>{Array.from({length:12},(_,i)=><option value={i+1} key={i}>{i+1} hours</option>)}</select></label><div className="settings-divider"/><h2>Appearance</h2><button className="outline-btn" onClick={()=>setDark(!dark)}>{dark?<Sun size={16}/>:<Moon size={16}/>} Switch to {dark?'light':'dark'} mode</button><div className="settings-divider"/><h2>Your data</h2><p className="subtext">Your tasks and study progress sync to your StudyXL account. Export a backup regularly.</p><div className="settings-actions"><button className="outline-btn" onClick={exportData}><Download size={16}/> Export backup</button><label className="outline-btn upload-btn">Import backup<input type="file" accept="application/json" onChange={e=>e.target.files?.[0]&&importData(e.target.files[0])}/></label><button className="danger-btn" onClick={()=>{if(confirm('Delete all StudyXL data from this browser? This cannot be undone.')){setTasks([]);setExams([]);setSessions([])}}}><Trash2 size={15}/> Delete activity data</button></div></div><div className="about-line">StudyXL.in · Version 1.1.0 · Built for your next chapter.</div></section>}
- </main>{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two">
+ <footer className="site-footer">
+  <span>Developed by <strong>Kuldeep Singh Charan</strong></span>
+  <a
+    href="https://www.instagram.com/kuldeepsinghh69/"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    Instagram @kuldeepsinghh69 ↗
+  </a>
+</footer>
+</main>{modal&&<div className="modal-backdrop"</main>{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two">
 <div className="form-two">
   <div>
     <label>Subject

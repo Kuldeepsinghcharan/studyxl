@@ -15,7 +15,23 @@ const seedExams:Exam[]=[{id:'e1',name:'CA Intermediate — Group 2',date:'2027-0
 function read<T>(key:string,fallback:T):T{try{const x=localStorage.getItem(key);return x?JSON.parse(x):fallback}catch{return fallback}}
 function StudentApp({user,profile,onSignOut}:{user:AuthSession['user'],profile:UserProfile,onSignOut:()=>void}){
  const storeKey=`studyxl-${user.id}-`; const [hydrated,setHydrated]=useState(false); const [loadError,setLoadError]=useState(''); const [tasks,setTasks]=useState<Task[]>(()=>read(storeKey+'tasks',[])); const [exams,setExams]=useState<Exam[]>(()=>read(storeKey+'exams',[])); const [sessions,setSessions]=useState<Session[]>(()=>read(storeKey+'sessions',[])); const [page,setPage]=useState('Today'); const [dark,setDark]=useState(()=>read(storeKey+'dark',true)); const [name,setName]=useState(()=>profile.display_name||user.email?.split('@')[0]||'Student'); const [goal,setGoal]=useState(()=>read(storeKey+'goal',4)); const [modal,setModal]=useState(false); const [search,setSearch]=useState(''); const [filter,setFilter]=useState('All');
- const [newTitle,setNewTitle]=useState(''); const [newSubject,setNewSubject]=useState('General'); const [newDue,setNewDue]=useState(today()); const [newPriority,setNewPriority]=useState<Task['priority']>('Medium');
+const [newTitle,setNewTitle]=useState('');
+const [newSubject,setNewSubject]=useState('General');
+const [newDue,setNewDue]=useState(today());
+const [newPriority,setNewPriority]=useState<Task['priority']>('Medium');
+
+const [subjects,setSubjects]=useState<string[]>([
+  'General',
+  'Accountancy',
+  'Economics',
+  'Mathematics',
+  'Business Studies',
+  'English'
+]);
+const [customSubjectName,setCustomSubjectName]=useState('');
+const [showCustomSubject,setShowCustomSubject]=useState(false);
+const [subjectSaving,setSubjectSaving]=useState(false);
+const [subjectError,setSubjectError]=useState('');
  const [mode,setMode]=useState('Focus'); const [duration,setDuration]=useState(25); const [seconds,setSeconds]=useState(25*60); const [running,setRunning]=useState(false); const [timerSubject,setTimerSubject]=useState('Accountancy');
  useEffect(()=>{let live=true;(async()=>{if(!supabase){setHydrated(true);return;}const {data,error}=await supabase.from('student_data').select('data').eq('user_id',user.id).maybeSingle();if(!live)return;if(error){setLoadError(error.message);setHydrated(true);return;}if(data?.data){const d=data.data as any;setTasks(Array.isArray(d.tasks)?d.tasks:[]);setExams(Array.isArray(d.exams)?d.exams:[]);setSessions(Array.isArray(d.sessions)?d.sessions:[]);if(typeof d.name==='string')setName(d.name);if(typeof d.goal==='number')setGoal(d.goal);if(typeof d.dark==='boolean')setDark(d.dark);}setHydrated(true);})();return()=>{live=false}},[user.id]);
  useEffect(()=>{if(!hydrated||!supabase||loadError)return;const payload={tasks,exams,sessions,name,goal,dark,updated_at:new Date().toISOString()};localStorage.setItem(storeKey+'backup',JSON.stringify(payload));const timer=window.setTimeout(()=>{supabase.from('student_data').upsert({user_id:user.id,data:payload,updated_at:new Date().toISOString()},{onConflict:'user_id'}).then(({error})=>{if(error)console.error('StudyXL cloud sync failed',error)})},700);return()=>clearTimeout(timer)},[hydrated,loadError,tasks,exams,sessions,name,goal,dark,user.id]);

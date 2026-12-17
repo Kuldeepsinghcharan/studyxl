@@ -131,42 +131,64 @@ const [subjectError,setSubjectError]=useState('');
   </a>
 </footer>
 </main>
-{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}>}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two">
-<div className="form-two">
-  <div>
-    <label>Subject
-      <select value={newSubject} onChange={e=>setNewSubject(e.target.value)}>
-        {subjects.map(s=><option key={s} value={s}>{s}</option>)}
+
+{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}>
+  <div className="modal" onClick={e=>e.stopPropagation()}>
+    <div className="modal-head">
+      <div>
+        <span className="eyebrow">MAKE IT HAPPEN</span>
+        <h2>Create a task</h2>
+      </div>
+      <button className="icon-btn" onClick={()=>setModal(false)}>
+        <X size={18}/>
+      </button>
+    </div>
+
+    <label>Task name
+      <input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/>
+    </label>
+
+    <div className="form-two">
+      <div>
+        <label>Subject
+          <select value={newSubject} onChange={e=>setNewSubject(e.target.value)}>
+            {subjects.map(s=><option key={s} value={s}>{s}</option>)}
+          </select>
+        </label>
+
+        <button type="button" className="outline-btn" onClick={()=>{setShowCustomSubject(v=>!v);setSubjectError('')}}>
+          <Plus size={14}/> Add custom subject
+        </button>
+
+        {showCustomSubject&&<div style={{marginTop:10}}>
+          <input placeholder="Enter subject name" value={customSubjectName} onChange={e=>setCustomSubjectName(e.target.value)}/>
+          <button type="button" className="add-btn" disabled={subjectSaving||!customSubjectName.trim()} onClick={addCustomSubject}>
+            {subjectSaving?'Saving…':'Save subject'}
+          </button>
+          {subjectError&&<p style={{color:'red',fontSize:12}}>{subjectError}</p>}
+        </div>}
+      </div>
+
+      <label>Due date
+        <input type="date" value={newDue} onChange={e=>setNewDue(e.target.value)}/>
+      </label>
+    </div>
+
+    <label>Priority
+      <select value={newPriority} onChange={e=>setNewPriority(e.target.value as Task['priority'])}>
+        {['Low','Medium','High','Critical'].map(s=><option key={s}>{s}</option>)}
       </select>
     </label>
 
-    <button type="button" className="outline-btn" onClick={()=>{setShowCustomSubject(v=>!v);setSubjectError('')}}>
-      <Plus size={14}/> Add custom subject
-    </button>
-
-    {showCustomSubject&&<div style={{marginTop:10}}>
-      <input
-        placeholder="Enter subject name"
-        value={customSubjectName}
-        onChange={e=>setCustomSubjectName(e.target.value)}
-      />
-      <button
-        type="button"
-        className="add-btn"
-        disabled={subjectSaving||!customSubjectName.trim()}
-        onClick={addCustomSubject}
-      >
-        {subjectSaving?'Saving…':'Save subject'}
+    <div className="modal-actions">
+      <button className="outline-btn" onClick={()=>setModal(false)}>Cancel</button>
+      <button className="add-btn" onClick={addTask}>
+        <Plus size={16}/> Create task
       </button>
-      {subjectError&&<p style={{color:'red',fontSize:12}}>{subjectError}</p>}
-    </div>}
+    </div>
   </div>
+</div>}
 
-  <label>Due date
-    <input type="date" value={newDue} onChange={e=>setNewDue(e.target.value)}/>
-  </label>
-</div>
-</div><label>Priority<select value={newPriority} onChange={e=>setNewPriority(e.target.value as Task['priority'])}>{['Low','Medium','High','Critical'].map(s=><option key={s}>{s}</option>)}</select></label><div className="modal-actions"><button className="outline-btn" onClick={()=>setModal(false)}>Cancel</button><button className="add-btn" onClick={addTask}><Plus size={16}/> Create task</button></div></div></div>}</div>
 }
 function TaskRow({task,toggle,remove}:{task:Task,toggle:()=>void,remove:()=>void}){return <div className={'task-row '+(task.done?'task-done':'')}><button className={'check-circle '+(task.done?'checked':'')} onClick={toggle}>{task.done&&<Check size={13}/>}</button><div className="task-main"><b>{task.title}</b><div className="task-meta"><span>{task.subject}</span><i/> <span>{task.due===today()?'Today':new Date(task.due+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span><i/><span><Clock3 size={12}/>{task.minutes}m</span></div></div><span className={'priority-tag '+task.priority.toLowerCase()}>{task.priority}</span><button className="task-delete" onClick={remove} title="Delete task"><Trash2 size={15}/></button></div>}
 function PageTitle({eyebrow,title,sub,action}:{eyebrow:string,title:string,sub:string,action?:React.ReactNode}){return <div className="page-title-row"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p className="subtext">{sub}</p></div>{action}</div>}

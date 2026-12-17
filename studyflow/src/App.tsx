@@ -120,7 +120,42 @@ const [subjectError,setSubjectError]=useState('');
  {page==='Subjects'&&<section className="content"><PageTitle eyebrow="LEARNING SPACE" title="Your subjects" sub="Keep your learning organised."/><div className="subject-grid">{['Accountancy','Economics','Business Studies','Mathematics','English','General'].map((s,i)=><div className="panel subject-card" key={s}><div className={'subject-symbol s'+i}><BookOpen size={19}/></div><h3>{s}</h3><p>{tasks.filter(t=>t.subject===s).length} tasks · {sessions.filter(x=>x.subject===s).reduce((a,x)=>a+x.minutes,0)} focus min</p><button className="text-btn" onClick={()=>{setPage('Tasks');setSearch(s)}}>View tasks <ArrowUpRight size={14}/></button></div>)}</div></section>}
  {page==='Admin'&&profile.role==='admin'&&<AdminPanel/>}
  {page==='Settings'&&<section className="content"><PageTitle eyebrow="MAKE IT YOURS" title="Settings" sub="A workspace that works the way you do."/><div className="panel settings-panel"><h2>Profile</h2><label>Your name<input value={name} onChange={e=>setName(e.target.value)}/></label><label>Daily study goal<select value={goal} onChange={e=>setGoal(Number(e.target.value))}>{Array.from({length:12},(_,i)=><option value={i+1} key={i}>{i+1} hours</option>)}</select></label><div className="settings-divider"/><h2>Appearance</h2><button className="outline-btn" onClick={()=>setDark(!dark)}>{dark?<Sun size={16}/>:<Moon size={16}/>} Switch to {dark?'light':'dark'} mode</button><div className="settings-divider"/><h2>Your data</h2><p className="subtext">Your tasks and study progress sync to your StudyXL account. Export a backup regularly.</p><div className="settings-actions"><button className="outline-btn" onClick={exportData}><Download size={16}/> Export backup</button><label className="outline-btn upload-btn">Import backup<input type="file" accept="application/json" onChange={e=>e.target.files?.[0]&&importData(e.target.files[0])}/></label><button className="danger-btn" onClick={()=>{if(confirm('Delete all StudyXL data from this browser? This cannot be undone.')){setTasks([]);setExams([]);setSessions([])}}}><Trash2 size={15}/> Delete activity data</button></div></div><div className="about-line">StudyXL.in · Version 1.1.0 · Built for your next chapter.</div></section>}
- </main>{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two"><label>Subject<select value={newSubject} onChange={e=>setNewSubject(e.target.value)}>{['General','Accountancy','Economics','Mathematics','Business Studies','English'].map(s=><option key={s}>{s}</option>)}</select></label><label>Due date<input type="date" value={newDue} onChange={e=>setNewDue(e.target.value)}/></label></div><label>Priority<select value={newPriority} onChange={e=>setNewPriority(e.target.value as Task['priority'])}>{['Low','Medium','High','Critical'].map(s=><option key={s}>{s}</option>)}</select></label><div className="modal-actions"><button className="outline-btn" onClick={()=>setModal(false)}>Cancel</button><button className="add-btn" onClick={addTask}><Plus size={16}/> Create task</button></div></div></div>}</div>
+ </main>{modal&&<div className="modal-backdrop" onClick={()=>setModal(false)}><div className="modal" onClick={e=>e.stopPropagation()}><div className="modal-head"><div><span className="eyebrow">MAKE IT HAPPEN</span><h2>Create a task</h2></div><button className="icon-btn" onClick={()=>setModal(false)}><X size={18}/></button></div><label>Task name<input autoFocus placeholder="What needs to get done?" value={newTitle} onChange={e=>setNewTitle(e.target.value)} onKeyDown={e=>e.key==='Enter'&&addTask()}/></label><div className="form-two">
+<div className="form-two">
+  <div>
+    <label>Subject
+      <select value={newSubject} onChange={e=>setNewSubject(e.target.value)}>
+        {subjects.map(s=><option key={s} value={s}>{s}</option>)}
+      </select>
+    </label>
+
+    <button type="button" className="outline-btn" onClick={()=>{setShowCustomSubject(v=>!v);setSubjectError('')}}>
+      <Plus size={14}/> Add custom subject
+    </button>
+
+    {showCustomSubject&&<div style={{marginTop:10}}>
+      <input
+        placeholder="Enter subject name"
+        value={customSubjectName}
+        onChange={e=>setCustomSubjectName(e.target.value)}
+      />
+      <button
+        type="button"
+        className="add-btn"
+        disabled={subjectSaving||!customSubjectName.trim()}
+        onClick={addCustomSubject}
+      >
+        {subjectSaving?'Saving…':'Save subject'}
+      </button>
+      {subjectError&&<p style={{color:'red',fontSize:12}}>{subjectError}</p>}
+    </div>}
+  </div>
+
+  <label>Due date
+    <input type="date" value={newDue} onChange={e=>setNewDue(e.target.value)}/>
+  </label>
+</div>
+<label>Due date<input type="date" value={newDue} onChange={e=>setNewDue(e.target.value)}/></label></div><label>Priority<select value={newPriority} onChange={e=>setNewPriority(e.target.value as Task['priority'])}>{['Low','Medium','High','Critical'].map(s=><option key={s}>{s}</option>)}</select></label><div className="modal-actions"><button className="outline-btn" onClick={()=>setModal(false)}>Cancel</button><button className="add-btn" onClick={addTask}><Plus size={16}/> Create task</button></div></div></div>}</div>
 }
 function TaskRow({task,toggle,remove}:{task:Task,toggle:()=>void,remove:()=>void}){return <div className={'task-row '+(task.done?'task-done':'')}><button className={'check-circle '+(task.done?'checked':'')} onClick={toggle}>{task.done&&<Check size={13}/>}</button><div className="task-main"><b>{task.title}</b><div className="task-meta"><span>{task.subject}</span><i/> <span>{task.due===today()?'Today':new Date(task.due+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</span><i/><span><Clock3 size={12}/>{task.minutes}m</span></div></div><span className={'priority-tag '+task.priority.toLowerCase()}>{task.priority}</span><button className="task-delete" onClick={remove} title="Delete task"><Trash2 size={15}/></button></div>}
 function PageTitle({eyebrow,title,sub,action}:{eyebrow:string,title:string,sub:string,action?:React.ReactNode}){return <div className="page-title-row"><div><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p className="subtext">{sub}</p></div>{action}</div>}

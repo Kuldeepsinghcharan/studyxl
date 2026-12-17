@@ -63,7 +63,41 @@ const [subjectError,setSubjectError]=useState('');
  },[user.id]);
  const completed=tasks.filter(t=>t.done&&t.due===today()).length;const todayTasks=tasks.filter(t=>t.due===today());const percent=todayTasks.length?Math.round(completed/todayTasks.length*100):0;const minutesToday=sessions.filter(s=>s.date===today()).reduce((a,s)=>a+s.minutes,0);const upcoming=[...exams].filter(e=>e.date>=today()).sort((a,b)=>a.date.localeCompare(b.date));const nextExam=upcoming[0];const days=(d:string)=>Math.ceil((new Date(d+'T00:00:00').getTime()-new Date(today()+'T00:00:00').getTime())/86400000);
  const filtered=useMemo(()=>tasks.filter(t=>(filter==='All'||(filter==='Completed'?t.done:filter==='Pending'?!t.done:t.priority===filter))&&t.title.toLowerCase().includes(search.toLowerCase())),[tasks,filter,search]);
- const addTask=()=>{if(!newTitle.trim())return;setTasks(t=>[{id:uid(),title:newTitle.trim(),subject:newSubject,due:newDue,priority:newPriority,minutes:45,done:false},...t]);setNewTitle('');setModal(false)};
+ const addTask=()=>{if(!newTitle.trim())return;setTasks(t=>[{id:uid(),title:newTitle.trim(),subject:newSubject,due:newDue,priority:newPriority,minutes:45,done:false},...t]);setNewTitle('');setModal(false)};const addCustomSubject=async()=>{
+  const name=customSubjectName.trim();
+
+  if(!name)return;
+
+  if(subjects.some(s=>s.toLowerCase()===name.toLowerCase())){
+    setSubjectError('This subject already exists.');
+    return;
+  }
+
+  if(!supabase){
+    setSubjectError('Supabase is not configured.');
+    return;
+  }
+
+  setSubjectSaving(true);
+  setSubjectError('');
+
+  const {data,error}=await supabase
+    .from('custom_subjects')
+    .insert({user_id:user.id,name})
+    .select('name')
+    .single();
+
+  if(error){
+    setSubjectError(error.code==='23505'?'This subject already exists.':error.message);
+  }else{
+    setSubjects(prev=>[...prev,data.name]);
+    setNewSubject(data.name);
+    setCustomSubjectName('');
+    setShowCustomSubject(false);
+  }
+
+  setSubjectSaving(false);
+};
  const startTimer=()=>{if(seconds<=0)setSeconds(duration*60);setRunning(true);if('Notification'in window&&Notification.permission==='default')Notification.requestPermission()};const resetTimer=()=>{setRunning(false);setSeconds(duration*60)};const mmss=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;
  const nav=[{name:'Today',icon:LayoutDashboard},{name:'Planner',icon:Sparkles},{name:'Focus',icon:Timer},{name:'Calendar',icon:CalendarDays},{name:'Progress',icon:TrendingUp}];
  const exportData=()=>{const blob=new Blob([JSON.stringify({tasks,exams,sessions,name,goal},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='studyxl-backup.json';a.click();URL.revokeObjectURL(a.href)};
